@@ -1,0 +1,35 @@
+{
+  "name": "windows-monthly-updates",
+  "description": "Install pending Windows Update KBs and upgrade winget-managed apps, verifying services afterwards.",
+  "version": "1",
+  "requires_elevation": true,
+  "global_post_verify": [
+    ["powershell", "-NoProfile", "-Command", "Get-Service -Name wuauserv | Select-Object -ExpandProperty Status"]
+  ],
+  "steps": [
+    {
+      "name": "os-updates",
+      "type": "update",
+      "target_os": ["windows"],
+      "packages": [],
+      "verify": [
+        ["powershell", "-NoProfile", "-Command", "Get-HotFix | Select-Object -First 5 HotFixID"]
+      ]
+    },
+    {
+      "name": "winget-apps",
+      "type": "update",
+      "target_os": ["windows"],
+      "packages": ["Microsoft.PowerShell", "Microsoft.VisualStudioCode"],
+      "verify": [
+        ["powershell", "-NoProfile", "-Command", "(Get-Command code).Version"]
+      ]
+    },
+    {
+      "name": "reboot-gate",
+      "type": "wait_for_reboot",
+      "target_os": ["windows"],
+      "allow_no_rollback": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "macos-browser-and-cli",
+  "description": "Update Safari via softwareupdate and developer CLIs via brew, with verification.",
+  "version": "1",
+  "requires_elevation": true,
+  "steps": [
+    {
+      "name": "update-safari",
+      "type": "update",
+      "target_os": ["macos"],
+      "packages": ["Safari"],
+      "verify": [
+        ["sw_vers"]
+      ]
+    },
+    {
+      "name": "update-dev-clis",
+      "type": "update",
+      "target_os": ["macos"],
+      "packages": ["git", "curl", "openssl@3"],
+      "verify": [
+        ["git", "--version"],
+        ["curl", "--version"]
+      ]
+    }
+  ]
+}

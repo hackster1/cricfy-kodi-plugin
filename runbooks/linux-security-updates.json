@@ -1,0 +1,44 @@
+{
+  "name": "linux-security-updates",
+  "description": "Apply only security-flagged OpenSSL and OpenSSH updates on Debian/Ubuntu hosts, with health-check-gated rollback.",
+  "version": "1",
+  "requires_elevation": true,
+  "global_pre_check": [
+    ["systemctl", "is-active", "ssh"]
+  ],
+  "global_post_verify": [
+    ["systemctl", "is-active", "ssh"],
+    ["ssh", "-V"]
+  ],
+  "steps": [
+    {
+      "name": "update-openssl",
+      "type": "update",
+      "target_os": ["linux"],
+      "packages": ["openssl", "libssl3"],
+      "pre_check": [
+        ["openssl", "version"]
+      ],
+      "verify": [
+        ["openssl", "version"]
+      ]
+    },
+    {
+      "name": "update-openssh",
+      "type": "update",
+      "target_os": ["linux"],
+      "packages": ["openssh-server", "openssh-client"],
+      "verify": [
+        ["systemctl", "is-active", "ssh"],
+        ["ssh", "-V"]
+      ]
+    },
+    {
+      "name": "check-reboot",
+      "type": "verify",
+      "target_os": ["linux"],
+      "command": ["test", "!", "-f", "/var/run/reboot-required"],
+      "allow_no_rollback": true
+    }
+  ]
+}
